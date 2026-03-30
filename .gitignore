@@ -1,0 +1,21 @@
+# environment
+.env
+
+# go
+backend/tmp/
+backend/oidc-client.exe
+*.exe
+
+# node
+frontend/node_modules/
+frontend/dist/
+
+# ide
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# os
+.DS_Store
+Thumbs.db
