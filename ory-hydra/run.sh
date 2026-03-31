@@ -1,0 +1,1 @@
+docker compose exec hydra hydra create client --endpoint http://127.0.0.1:4445/ --grant-type authorization_code,refresh_token --response-type code,id_token --scope openid,offline --redirect-uri http://localhost:8081/api/auth/callback
