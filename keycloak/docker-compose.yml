@@ -1,0 +1,12 @@
+version: '3'
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    command: start-dev
+    environment:
+      # kredensial untuk login admin
+      kc_bootstrap_admin_username: admin
+      kc_bootstrap_admin_password: admin
+    ports:
+      - "8080:8080"
