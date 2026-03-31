@@ -14,7 +14,7 @@
       </div>
 
       <!-- authenticated state -->
-      <div v-else-if="profile" class="profile__content">
+      <div v-else-if="claims" class="profile__content">
         <div class="profile__greeting">
           <TypingText
             :text="greetingText"
@@ -24,12 +24,18 @@
           />
         </div>
 
-        <p class="profile__subtitle fade-in" :class="{ 'visible': typingDone }">
+        <p class="profile__subtitle fade-in" :class="{ visible: typingDone }">
           Here are the claims extracted from your ID Token.
         </p>
 
         <div v-if="typingDone">
-          <ProfileCard :claims="profile" animation-delay="0.2s" />
+          <ProfileCard :claims="claims" animation-delay="0.2s" />
+
+          <TokenMetaCard
+            v-if="tokenMeta"
+            :meta="tokenMeta"
+            animation-delay="0.4s"
+          />
         </div>
       </div>
     </div>
@@ -37,41 +43,43 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import { useProfile } from '../composables/useProfile.js'
-import TypingText from '../components/TypingText.vue'
-import ProfileCard from '../components/ProfileCard.vue'
+import { computed, ref, watch } from "vue";
+import { useRouter } from "vue-router";
+import { useProfile } from "../composables/useProfile.js";
+import TypingText from "../components/TypingText.vue";
+import ProfileCard from "../components/ProfileCard.vue";
+import TokenMetaCard from "../components/TokenMetaCard.vue";
 
-const router = useRouter()
-const { profile, loading, error } = useProfile()
-const typingDone = ref(false)
+const router = useRouter();
+const { claims, tokenMeta, loading, error } = useProfile();
+const typingDone = ref(false);
 
 // build the personalized greeting from the user's name or username
 const greetingText = computed(() => {
-  if (!profile.value) return ''
+  if (!claims.value) return "";
 
-  const name = profile.value.name
-    || profile.value.preferred_username
-    || profile.value.given_name
-    || 'User'
+  const name =
+    claims.value.name ||
+    claims.value.preferred_username ||
+    claims.value.given_name ||
+    "User";
 
-  return `Hai, ${name}`
-})
+  return `Hai, ${name}`;
+});
 
 // triggered when the typing animation finishes
 function onTypingComplete() {
-  typingDone.value = true
+  typingDone.value = true;
 }
 
 // redirect to home if the session is invalid
 watch(error, (newError) => {
   if (newError) {
     setTimeout(() => {
-      router.push('/')
-    }, 2000)
+      router.push("/");
+    }, 2000);
   }
-})
+});
 </script>
 
 <style scoped>

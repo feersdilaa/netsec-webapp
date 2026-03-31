@@ -3,8 +3,10 @@ import { ref, onMounted } from 'vue'
 // composable to fetch user profile data from the backend api.
 // sends credentials (cookies) with the request so the backend
 // can read the session_token http-only cookie.
+// returns separate refs for user claims and token metadata.
 export function useProfile() {
-  const profile = ref(null)
+  const claims = ref(null)
+  const tokenMeta = ref(null)
   const loading = ref(true)
   const error = ref(null)
 
@@ -18,7 +20,9 @@ export function useProfile() {
         throw new Error('unauthorized')
       }
 
-      profile.value = await response.json()
+      const data = await response.json()
+      claims.value = data.claims
+      tokenMeta.value = data.token_meta
     } catch (err) {
       error.value = err.message
     } finally {
@@ -28,5 +32,5 @@ export function useProfile() {
 
   onMounted(fetchProfile)
 
-  return { profile, loading, error }
+  return { claims, tokenMeta, loading, error }
 }
